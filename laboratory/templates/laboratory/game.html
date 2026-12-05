@@ -1,0 +1,124 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#20231f">
+    <title>Alchemy Lab</title>
+    <link rel="stylesheet" href="{% static 'laboratory/game.css' %}">
+    <script src="{% static 'laboratory/game.js' %}" defer></script>
+</head>
+<body>
+    <main class="lab-shell">
+        <header class="lab-header">
+            <a class="wordmark" href="{% url 'laboratory' %}" aria-label="Alchemy Lab home">
+                <span class="wordmark-mark" aria-hidden="true">A</span>
+                <span>ALCHEMY LAB</span>
+            </a>
+            <p class="lab-status"><span class="status-dot"></span> FIELD NOTES · 01</p>
+        </header>
+
+        <section class="intro">
+            <p class="eyebrow">A quiet place for curious things</p>
+            <h1>Make something <em>unexpected.</em></h1>
+            <p class="intro-copy">Gather strange ingredients, combine what you know, and see what the lab reveals.</p>
+        </section>
+
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="game-tabs">
+            <input class="tab-input" type="radio" name="game-tab" id="inventory-tab" {% if active_tab != "merge" %}checked{% endif %}>
+            <label class="tab-label" for="inventory-tab">Inventory <span>{{ inventory|length }}</span></label>
+            <input class="tab-input" type="radio" name="game-tab" id="merge-tab" {% if active_tab == "merge" %}checked{% endif %}>
+            <label class="tab-label" for="merge-tab">Merging <span>03 slots</span></label>
+
+            <div class="tab-panels">
+                <section class="tab-panel inventory-panel" aria-labelledby="inventory-tab">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Your collection</p>
+                            <h2>Inventory</h2>
+                        </div>
+                        <p class="section-note">Ingredients are listed by name and tier.</p>
+                    </div>
+                    {% if inventory %}
+                        <ul class="ingredient-list">
+                            {% for item in inventory %}
+                                <li class="ingredient-row">
+                                    <div>
+                                        <span class="ingredient-name">{{ item.ingredient.name }}</span>
+                                        <span class="ingredient-tier">Tier {{ item.ingredient.tier }}</span>
+                                    </div>
+                                    <span class="ingredient-quantity">{{ item.quantity|floatformat:"0" }} <small>{{ item.unit }}</small></span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="empty-state">The shelves are empty. Ingredients will appear here when you discover them.</p>
+                    {% endif %}
+                </section>
+
+                <section class="tab-panel merge-panel" aria-labelledby="merge-tab">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">The workbench</p>
+                            <h2>Try a combination</h2>
+                        </div>
+                        <p class="section-note">Choose three different ingredients to begin.</p>
+                    </div>
+
+                    <form class="merge-form" method="post">
+                        {% csrf_token %}
+                        <div class="merge-slots" aria-label="Selected ingredients">
+                            <button class="merge-slot" type="button" data-slot="0" aria-label="Empty ingredient slot 1">
+                                <span class="slot-number">01</span><span class="slot-value">Choose from below</span>
+                            </button>
+                            <button class="merge-slot" type="button" data-slot="1" aria-label="Empty ingredient slot 2">
+                                <span class="slot-number">02</span><span class="slot-value">Choose from below</span>
+                            </button>
+                            <button class="merge-slot" type="button" data-slot="2" aria-label="Empty ingredient slot 3">
+                                <span class="slot-number">03</span><span class="slot-value">Choose from below</span>
+                            </button>
+                        </div>
+                        <div class="selection-feedback" aria-live="polite">Select an ingredient to place it in the next open slot.</div>
+                        <div class="form-actions">
+                            <button class="text-button" type="button" data-clear-selection>Clear selection</button>
+                            <button class="create-button" type="submit">Try to create <span aria-hidden="true">↗</span></button>
+                        </div>
+                        <div class="ingredient-picker">
+                            <p class="eyebrow">Available ingredients</p>
+                            {% if inventory %}
+                                <ul class="picker-list">
+                                    {% for item in inventory %}
+                                        <li>
+                                            <button
+                                                class="picker-item"
+                                                type="button"
+                                                data-ingredient-id="{{ item.ingredient_id }}"
+                                                data-ingredient-name="{{ item.ingredient.name }}"
+                                            >
+                                                <span>{{ item.ingredient.name }}</span>
+                                                <span class="picker-meta">Tier {{ item.ingredient.tier }} · {{ item.quantity|floatformat:"0" }} left</span>
+                                            </button>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="empty-state">No ingredients are available yet.</p>
+                            {% endif %}
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+        <footer class="lab-footer"><span>Every discovery begins with a question.</span><span>ALCHEMY LAB · EST. 2026</span></footer>
+    </main>
+</body>
+</html>
