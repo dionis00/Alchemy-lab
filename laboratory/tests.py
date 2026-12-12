@@ -63,3 +63,30 @@ class LaboratoryViewTests(TestCase):
         self.assertEqual(Inventory.objects.get(ingredient=self.water).quantity, 1000)
         self.assertFalse(Inventory.objects.filter(ingredient=self.result).exists())
         self.assertFalse(Experiment.objects.exists())
+
+    def test_seeded_tier_two_ingredients_have_three_tier_one_recipe_inputs(self):
+        for name in ("Frostwire", "Weightless Ember", "Ironbark", "Comet Glass"):
+            with self.subTest(ingredient=name):
+                result = Ingredient.objects.get(name=name, tier=2)
+                recipe = Recipe.objects.get(result=result)
+                inputs = list(recipe.ingredients.all())
+
+                self.assertEqual(len(inputs), 3)
+                self.assertEqual(len({ingredient.pk for ingredient in inputs}), 3)
+                self.assertTrue(all(ingredient.tier == 1 for ingredient in inputs))
+
+    def test_seeded_recipe_can_be_crafted_in_game(self):
+        result = Ingredient.objects.get(name="Frostwire", tier=2)
+        recipe = Recipe.objects.get(result=result)
+        ingredient_ids = list(recipe.ingredients.values_list("pk", flat=True))
+        self.client.get("/")
+
+        response = self.client.post("/", {"ingredients": ingredient_ids})
+
+        self.assertRedirects(response, "/")
+        for ingredient_id in ingredient_ids:
+            self.assertEqual(
+                Inventory.objects.get(ingredient_id=ingredient_id).quantity,
+                999,
+            )
+        self.assertEqual(Inventory.objects.get(ingredient=result).quantity, 1)
