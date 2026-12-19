@@ -65,7 +65,22 @@ class LaboratoryViewTests(TestCase):
         self.assertFalse(Experiment.objects.exists())
 
     def test_seeded_tier_two_ingredients_have_three_tier_one_recipe_inputs(self):
-        for name in ("Frostwire", "Weightless Ember", "Ironbark", "Comet Glass"):
+        names = (
+            "Frostwire",
+            "Weightless Ember",
+            "Ironbark",
+            "Comet Glass",
+            "Thunder Milk",
+            "Moonroot",
+            "Dust Sprite",
+            "Deepglass",
+            "Cinderstone",
+            "Starling Salt",
+            "Quiet Bloom",
+            "Gravity Jam",
+        )
+        combinations = set()
+        for name in names:
             with self.subTest(ingredient=name):
                 result = Ingredient.objects.get(name=name, tier=2)
                 recipe = Recipe.objects.get(result=result)
@@ -74,6 +89,9 @@ class LaboratoryViewTests(TestCase):
                 self.assertEqual(len(inputs), 3)
                 self.assertEqual(len({ingredient.pk for ingredient in inputs}), 3)
                 self.assertTrue(all(ingredient.tier == 1 for ingredient in inputs))
+                combinations.add(frozenset(ingredient.pk for ingredient in inputs))
+
+        self.assertEqual(len(combinations), len(names))
 
     def test_seeded_recipe_can_be_crafted_in_game(self):
         result = Ingredient.objects.get(name="Frostwire", tier=2)
