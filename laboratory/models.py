@@ -5,6 +5,7 @@ class Ingredient(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     tier = models.IntegerField(default=1, choices=[(1, 'Tier 1'), (2, 'Tier 2'), (3, 'Tier 3'), (4, 'Tier 4')])
+    icon = models.ImageField(default=None, upload_to='ingredient_icons/', blank=True, null=True)
 
     def __str__(self):
         return self.name

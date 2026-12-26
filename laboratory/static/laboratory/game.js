@@ -12,7 +12,11 @@ document.addEventListener("DOMContentLoaded", () => {
         slots.forEach((slot, index) => {
             const ingredient = selected[index];
             const label = slot.querySelector(".slot-value");
+            const icon = slot.querySelector(".slot-icon-image");
             label.textContent = ingredient ? ingredient.name : "Choose from below";
+            icon.hidden = !ingredient || !ingredient.icon;
+            icon.removeAttribute("src");
+            if (ingredient && ingredient.icon) icon.src = ingredient.icon;
             slot.classList.toggle("is-filled", Boolean(ingredient));
             slot.setAttribute(
                 "aria-label",
@@ -42,6 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
             selected.push({
                 id: button.dataset.ingredientId,
                 name: button.dataset.ingredientName,
+                icon: button.dataset.ingredientIcon,
             });
 
             const input = document.createElement("input");

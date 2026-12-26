@@ -52,9 +52,16 @@
                         <ul class="ingredient-list">
                             {% for item in inventory %}
                                 <li class="ingredient-row">
-                                    <div>
-                                        <span class="ingredient-name">{{ item.ingredient.name }}</span>
-                                        <span class="ingredient-tier">Tier {{ item.ingredient.tier }}</span>
+                                    <div class="ingredient-label-group">
+                                        <span class="ingredient-icon-space" aria-hidden="true">
+                                            {% if item.ingredient.icon %}
+                                                <img src="{{ item.ingredient.icon.url }}" alt="" loading="lazy">
+                                            {% endif %}
+                                        </span>
+                                        <span class="ingredient-label">
+                                            <span class="ingredient-name">{{ item.ingredient.name }}</span>
+                                            <span class="ingredient-tier">Tier {{ item.ingredient.tier }}</span>
+                                        </span>
                                     </div>
                                     <span class="ingredient-quantity">{{ item.quantity|floatformat:"0" }} <small>{{ item.unit }}</small></span>
                                 </li>
@@ -78,13 +85,13 @@
                         {% csrf_token %}
                         <div class="merge-slots" aria-label="Selected ingredients">
                             <button class="merge-slot" type="button" data-slot="0" aria-label="Empty ingredient slot 1">
-                                <span class="slot-number">01</span><span class="slot-value">Choose from below</span>
+                                <span class="slot-number">01</span><span class="ingredient-icon-space slot-icon-space" aria-hidden="true"><img class="slot-icon-image" alt="" hidden></span><span class="slot-value">Choose from below</span>
                             </button>
                             <button class="merge-slot" type="button" data-slot="1" aria-label="Empty ingredient slot 2">
-                                <span class="slot-number">02</span><span class="slot-value">Choose from below</span>
+                                <span class="slot-number">02</span><span class="ingredient-icon-space slot-icon-space" aria-hidden="true"><img class="slot-icon-image" alt="" hidden></span><span class="slot-value">Choose from below</span>
                             </button>
                             <button class="merge-slot" type="button" data-slot="2" aria-label="Empty ingredient slot 3">
-                                <span class="slot-number">03</span><span class="slot-value">Choose from below</span>
+                                <span class="slot-number">03</span><span class="ingredient-icon-space slot-icon-space" aria-hidden="true"><img class="slot-icon-image" alt="" hidden></span><span class="slot-value">Choose from below</span>
                             </button>
                         </div>
                         <div class="selection-feedback" aria-live="polite">Select an ingredient to place it in the next open slot.</div>
@@ -103,8 +110,15 @@
                                                 type="button"
                                                 data-ingredient-id="{{ item.ingredient_id }}"
                                                 data-ingredient-name="{{ item.ingredient.name }}"
+                                                data-ingredient-icon="{% if item.ingredient.icon %}{{ item.ingredient.icon.url }}{% endif %}"
                                             >
-                                                <span>{{ item.ingredient.name }}</span>
+                                                <span class="ingredient-label-group">
+                                                    <span class="ingredient-icon-space" aria-hidden="true"></span>
+                                                        {% if item.ingredient.icon %}
+                                                            <img src="{{ item.ingredient.icon.url }}" alt="" loading="lazy">
+                                                        {% endif %}</span>
+                                                    <span>{{ item.ingredient.name }}</span>
+                                                </span>
                                                 <span class="picker-meta">Tier {{ item.ingredient.tier }} · {{ item.quantity|floatformat:"0" }} left</span>
                                             </button>
                                         </li>

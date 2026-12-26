@@ -78,6 +78,10 @@ class LaboratoryViewTests(TestCase):
             "Starling Salt",
             "Quiet Bloom",
             "Gravity Jam",
+            "Steamglass",
+            "Glitch Pollen",
+            "Pocket Dusk",
+            "Soggy Spark",
         )
         combinations = set()
         for name in names:
@@ -92,6 +96,47 @@ class LaboratoryViewTests(TestCase):
                 combinations.add(frozenset(ingredient.pk for ingredient in inputs))
 
         self.assertEqual(len(combinations), len(names))
+
+    def test_seeded_tier_three_ingredients_use_three_distinct_tier_two_inputs(self):
+        names = (
+            "Stormcore",
+            "Night Orchard",
+            "Pocket Singularity",
+            "Star Chorus",
+        )
+        for name in names:
+            with self.subTest(ingredient=name):
+                result = Ingredient.objects.get(name=name, tier=3)
+                recipe = Recipe.objects.get(result=result)
+                inputs = list(recipe.ingredients.all())
+
+                self.assertEqual(len(inputs), 3)
+                self.assertEqual(len({ingredient.pk for ingredient in inputs}), 3)
+                self.assertTrue(all(ingredient.tier == 2 for ingredient in inputs))
+
+    def test_tier_three_recipe_can_be_crafted_from_tier_two_inventory(self):
+        result = Ingredient.objects.get(name="Stormcore", tier=3)
+        recipe = Recipe.objects.get(result=result)
+        inputs = list(recipe.ingredients.all())
+        for ingredient in inputs:
+            Inventory.objects.create(
+                ingredient=ingredient,
+                quantity=1,
+                unit="items",
+            )
+
+        response = self.client.post(
+            "/",
+            {"ingredients": [ingredient.pk for ingredient in inputs]},
+        )
+
+        self.assertRedirects(response, "/")
+        for ingredient in inputs:
+            self.assertEqual(
+                Inventory.objects.get(ingredient=ingredient).quantity,
+                0,
+            )
+        self.assertEqual(Inventory.objects.get(ingredient=result).quantity, 1)
 
     def test_seeded_recipe_can_be_crafted_in_game(self):
         result = Ingredient.objects.get(name="Frostwire", tier=2)
